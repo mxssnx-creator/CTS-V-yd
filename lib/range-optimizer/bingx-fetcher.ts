@@ -38,6 +38,11 @@ export const bingxKlineFetcher: KlineFetcher = {
   },
 }
 
+/** Factory used by API routes to obtain the shared rate-limited kline fetcher. */
+export function createBingXFetcher(): KlineFetcher {
+  return bingxKlineFetcher
+}
+
 /**
  * Live symbol universe from BingX swap contracts. Falls back to the
  * selector's built-in universe when the contract list is unavailable.
