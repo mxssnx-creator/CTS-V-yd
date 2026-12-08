@@ -1946,7 +1946,7 @@ export class StrategyCoordinator {
           const rawPF = parseFloat(String(ind.profitFactor ?? ind.profit_factor ?? 0))
           const pfFromPF = Number.isFinite(rawPF) && rawPF > 0 ? rawPF : conf * 2
           const pf = pfFromPF
-          if (pf < this.PF_BASE_MIN) continue
+
 
           entries.push({
             id: `${setKey}-${entryIdx}`,
@@ -2357,8 +2357,7 @@ export class StrategyCoordinator {
       // above that caused all base sets to be rejected. The gate still applies
       // once a set has at least some history (histCount > 0), so sets with 0
       // history pass through as bootstrapping candidates.
-      const hasHistoricData = histCount > 0
-      if (hasHistoricData && histCount < mainMinPos) {
+      if (histCount < mainMinPos || !Number.isFinite(baseSet.prevPos?.profitFactor)) {
         baseSet.status = "invalid"
         baseSet.rejectionReason = `insufficient_history: ${histCount}/${mainMinPos}`
         skippedLowPos++
@@ -2366,7 +2365,7 @@ export class StrategyCoordinator {
       }
 
       // Base-level validation - mark status based on pass/fail
-      if (baseSet.avgProfitFactor < metrics.minProfitFactor) {
+      if (!Number.isFinite(baseSet.avgProfitFactor) || baseSet.avgProfitFactor < Math.max(this.PF_BASE_MIN, metrics.minProfitFactor)) {
         baseSet.status = "invalid"
         baseSet.rejectionReason = `low_profitfactor: ${baseSet.avgProfitFactor.toFixed(2)} < ${metrics.minProfitFactor}`
         continue
